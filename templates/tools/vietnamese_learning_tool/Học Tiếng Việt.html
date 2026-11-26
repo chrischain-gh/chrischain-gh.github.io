@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học Tiếng Việt</title>
+<style>
+:root{
+  --bg:#faf7f2; --card:#ffffff; --ink:#22201d; --sub:#6b6459;
+  --accent:#c0392b; --accent2:#e08b3a; --good:#3f8f5f; --bad:#c0392b;
+  --border:#e7e0d5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1815; --card:#252019; --ink:#f2ece2; --sub:#b6ac9c;
+    --border:#3a3327;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1815; --card:#252019; --ink:#f2ece2; --sub:#b6ac9c; --border:#3a3327;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  display:flex; justify-content:center;
+}
+#app{width:100%; max-width:560px; padding:20px 16px 40px;}
+h1{font-size:1.4rem; margin:4px 0 2px; letter-spacing:.2px;}
+.sub{color:var(--sub); font-size:.9rem; margin-bottom:18px;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px;}
+.cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
+.cat-btn{
+  border:1px solid var(--border); background:var(--card); color:var(--ink);
+  border-radius:12px; padding:14px 10px; font-size:.9rem; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.cat-btn.sel{border-color:var(--accent); background:rgba(192,57,45,.08);}
+.cat-btn .emo{font-size:1.3rem;}
+.cat-btn .cnt{font-size:.72rem; color:var(--sub);}
+.mode-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+.mode-row button{flex:1; min-width:90px; padding:10px 6px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--ink); cursor:pointer; font-size:.9rem;}
+.mode-row button.sel{background:var(--accent); color:#fff; border-color:var(--accent);}
+.label-sm{font-size:.78rem; color:var(--sub); margin:2px 0 6px;}
+.primary{width:100%; padding:14px; border:none; border-radius:12px; background:var(--accent); color:#fff; font-size:1rem; font-weight:600; cursor:pointer;}
+.primary:disabled{opacity:.4; cursor:default;}
+.ghost{background:transparent; border:1px solid var(--border); color:var(--ink); padding:10px 14px; border-radius:10px; cursor:pointer; font-size:.9rem;}
+.progress-bar{height:6px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:14px;}
+.progress-fill{height:100%; background:var(--accent2); transition:width .25s;}
+.qword{font-size:2rem; text-align:center; margin:22px 0 6px; font-weight:700;}
+.qhint{text-align:center; color:var(--sub); font-size:.85rem; margin-bottom:20px;}
+.opts{display:flex; flex-direction:column; gap:10px;}
+.opt{padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--ink); font-size:1rem; text-align:left; cursor:pointer;}
+.opt.correct{border-color:var(--good); background:rgba(63,143,95,.12);}
+.opt.wrong{border-color:var(--bad); background:rgba(192,57,45,.12);}
+.opt:disabled{cursor:default;}
+.topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.stat{font-size:.85rem; color:var(--sub);}
+.hidden{display:none !important;}
+.flash{
+  min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; cursor:pointer; user-select:none;
+}
+.flash .big{font-size:2rem; font-weight:700;}
+.flash .small{color:var(--sub); margin-top:10px; font-size:1rem;}
+.flash .tap{position:absolute; bottom:8px; font-size:.75rem; color:var(--sub);}
+.flash-wrap{position:relative;}
+.nav-row{display:flex; gap:10px; margin-top:14px;}
+.nav-row button{flex:1;}
+.summary-row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:.95rem;}
+.summary-row:last-child{border-bottom:none;}
+.sent-en{font-size:1.1rem; text-align:center; margin-bottom:18px; color:var(--sub);}
+.answer-slot{
+  min-height:52px; border:1px dashed var(--border); border-radius:12px; padding:8px;
+  display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center;
+}
+.tile{
+  padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card);
+  cursor:pointer; font-size:.95rem; color:var(--ink);
+}
+.tile.used{opacity:.3; pointer-events:none;}
+.tile.ans{background:rgba(192,57,45,.08); border-color:var(--accent);}
+.pool{display:flex; flex-wrap:wrap; gap:8px;}
+.fb{text-align:center; margin-top:10px; font-size:.9rem; min-height:20px;}
+.fb.good{color:var(--good);}
+.fb.bad{color:var(--bad);}
+.sel-row{display:flex; gap:8px; margin-bottom:10px;}
+.sel-row button{flex:1; padding:8px 6px; font-size:.82rem;}
+.wl-cat{font-size:.95rem; font-weight:600; margin:18px 0 4px;}
+.wl-row{display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer;}
+.wl-vn{font-weight:600;}
+.wl-en{color:var(--sub); text-align:right;}
+.wl-hide{filter:blur(7px); user-select:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const CATS = {
+  greetings: {label:"Greetings", emo:"👋", words:[
+    ["xin chào","hello"],["tạm biệt","goodbye"],["cảm ơn","thank you"],
+    ["xin lỗi","sorry / excuse me"],["làm ơn","please"],["không có gì","you're welcome"],
+    ["hẹn gặp lại","see you again"],["chúc ngủ ngon","good night"]
+  ]},
+  numbers: {label:"Numbers", emo:"🔢", words:[
+    ["một","one"],["hai","two"],["ba","three"],["bốn","four"],
+    ["năm","five"],["sáu","six"],["bảy","seven"],["tám","eight"],
+    ["chín","nine"],["mười","ten"],["hai mươi","twenty"],["một trăm","one hundred"]
+  ]},
+  family: {label:"Family", emo:"👨‍👩‍👧", words:[
+    ["gia đình","family"],["bố","father"],["mẹ","mother"],
+    ["anh trai","older brother"],["chị gái","older sister"],
+    ["em trai","younger brother"],["em gái","younger sister"],["con","child"],
+    ["ông","grandfather"],["bà","grandmother"]
+  ]},
+  food: {label:"Food", emo:"🍜", words:[
+    ["phở","noodle soup"],["cơm","rice"],["nước","water"],
+    ["cà phê","coffee"],["trà","tea"],["thịt","meat"],
+    ["rau","vegetable"],["trái cây","fruit"],["bánh mì","bread / sandwich"],["đường","sugar"],
+    ["xúc xích","sausage"],["xà lách","salad / lettuce"],
+    ["bơ","butter / avocado"],["pho mát","cheese"],
+    ["kem","ice cream / cream"],["cà rốt","carrot"],
+    ["bia","beer"],["rượu vang","wine"],
+    ["sô cô la","chocolate"],["pa tê","pâté"],
+    ["xúp","soup"],["bánh ga tô","cake"],
+    ["bít tết","steak"],["xi rô","syrup"],
+    ["sâm banh","champagne"],["nhà hàng","restaurant"]
+  ]},
+  colors: {label:"Colors", emo:"🎨", words:[
+    ["đỏ","red"],["xanh dương","blue"],["xanh lá","green"],
+    ["vàng","yellow"],["xanh lơ","light blue"],["đen","black"],["trắng","white"],
+    ["tím","purple"],["cam","orange"]
+  ]},
+  phrases: {label:"Phrases", emo:"💬", words:[
+    ["bạn khỏe không?","how are you?"],["tôi tên là...","my name is..."],
+    ["bạn tên gì?","what's your name?"],["bao nhiêu tiền?","how much money?"],
+    ["tôi không hiểu","I don't understand"],["nói lại được không?","can you say it again?"],
+    ["tôi đói","I'm hungry"],["ngon quá!","so delicious!"],
+    ["đó là...","that is..."],["nó là...","it is..."],["ở đó","it's there / over there"],
+    ["bởi vì...","because..."],["tôi là...","I am..."],["tôi muốn...","I want..."],
+    ["tôi thích...","I like..."],["tôi đang đi...","I'm going..."],
+    ["tôi đồng ý","I agree"],["tôi không đồng ý","I don't agree"],["đúng rồi","that's right"]
+  ]},
+  pronouns: {label:"Pronouns", emo:"🙋", words:[
+    ["tôi","I / me"],["bạn","you"],["anh ấy","he"],["cô ấy","she"],
+    ["chúng tôi","we"],["họ","they"]
+  ]},
+  verbs: {label:"Verbs", emo:"🏃", words:[
+    ["đi","to go"],["ăn","to eat"],["uống","to drink"],["thích","to like"],
+    ["yêu","to love"],["học","to study"],["làm","to do / make"],["ngủ","to sleep"],
+    ["nói","to speak"],["mua","to buy"]
+  ]},
+  adjectives: {label:"Adjectives", emo:"✨", words:[
+    ["ngon","delicious"],["đẹp","beautiful"],["lớn","big"],["nhỏ","small"],
+    ["mới","new"],["cũ","old"],["nóng","hot"],["lạnh","cold"]
+  ]},
+  question_words: {label:"Questions", emo:"❓", words:[
+    ["gì","what"],["ai","who"],["ở đâu","where"],["khi nào","when"],
+    ["tại sao","why"],["thế nào","how"],["làm sao","how (to do it) / how come"],
+    ["nào","which"],["của ai","whose"],["mấy","how many (small number)"],
+    ["bao nhiêu","how much / many"]
+  ]},
+  ask: {label:"Ask Questions", emo:"🗣️", words:[
+    ["đây là gì?","what is this?"],["bạn làm gì?","what do you do?"],
+    ["bạn là ai?","who are you?"],["bạn ở đâu?","where are you?"],
+    ["sân bay ở đâu?","where is the airport?"],["khi nào bạn đi?","when do you go?"],
+    ["tại sao không?","why not?"],["bạn học thế nào?","how do you study?"],
+    ["làm sao đi sân bay?","how do I get to the airport?"],
+    ["bạn thích trà nào?","which tea do you like?"],
+    ["vé này của ai?","whose ticket is this?"],["bạn có mấy con?","how many children do you have?"],
+    ["mấy giờ rồi?","what time is it?"],
+    ["... là gì?","what is...?"],["đó là gì?","what is that?"],
+    ["... ở đâu?","where is...?"],["... là ai?","who is...?"],
+    ["... thế nào?","how is / are...?"],["... là khi nào?","when is...?"]
+  ]},
+  time: {label:"Time", emo:"🕒", words:[
+    ["hôm nay","today"],["ngày mai","tomorrow"],["hôm qua","yesterday"],
+    ["bây giờ","now"],["buổi sáng","morning"],["buổi tối","evening"]
+  ]},
+  travel: {label:"Travel", emo:"✈️", words:[
+    ["sân bay","airport"],["khách sạn","hotel"],["vé","ticket"],
+    ["đường","street / road"],["xe buýt","bus"],["taxi","taxi"],
+    ["ga","train station"],["ô tô","car"],
+    ["xích lô","cyclo (pedicab)"],["va li","suitcase"],
+    ["ba lô","backpack"],["nhà vệ sinh","toilet / restroom"]
+  ]},
+  clothing: {label:"Clothing", emo:"👔", words:[
+    ["áo sơ mi","shirt"],["cà vạt","tie"],
+    ["com lê","suit"],["măng tô","overcoat"],
+    ["gi lê","vest / waistcoat"],["len","wool"],
+    ["đầm","dress"],["mốt","fashion / trend"],
+    ["mùi soa","handkerchief"],["ba toong","walking cane"]
+  ]},
+  vehicles: {label:"Cars & Bikes", emo:"🚗", words:[
+    ["xăng","gasoline"],["phanh","brake"],
+    ["lốp","tire"],["săm","inner tube"],
+    ["ắc quy","car battery"],["bu gi","spark plug"],
+    ["cờ lê","wrench"],["xi nhan","turn signal"],
+    ["ghi đông","handlebar"],["ga ra","garage"]
+  ]},
+  household: {label:"Home & Objects", emo:"🏠", words:[
+    ["xà phòng","soap"],["ban công","balcony"],
+    ["xi măng","cement"],["bê tông","concrete"],
+    ["xô","bucket"],["tem","stamp"],
+    ["pin","battery"],["các tông","cardboard"],
+    ["xa lông","living room set / salon"],["cao su","rubber"],
+    ["ê ke","set square"],["com pa","compass (drawing)"],
+    ["ma nơ canh","mannequin"],
+    ["nhà","house / home"],["phòng tắm","bathroom"]
+  ]},
+  units: {label:"Units & Money", emo:"📏", words:[
+    ["mét","meter"],["lít","liter"],
+    ["ki lô","kilo"],["gam","gram"],
+    ["xu","cent / coin"]
+  ]},
+  fun: {label:"Arts & Fun", emo:"🎬", words:[
+    ["xi nê","cinema"],["ra đi ô","radio"],
+    ["bi a","billiards"],["vi ô lông","violin"],
+    ["ghi ta","guitar"]
+  ]},
+  grammar: {label:"Grammar words", emo:"🔗", words:[
+    ["không","not / (question particle)"],["này","this"],["rất","very"],
+    ["và","and"],["là","to be / is"],["có","to have / there is"]
+  ]}
+};
+
+// Sentences for the sentence-building mode. Every token exists in CATS above.
+const SENTENCES = [
+  {words:["Tôi","thích","phở"], en:"I like pho."},
+  {words:["Tôi","uống","cà phê"], en:"I drink coffee."},
+  {words:["Bạn","thích","trà","không"], en:"Do you like tea?"},
+  {words:["Cô ấy","rất","đẹp"], en:"She is very beautiful."},
+  {words:["Anh ấy","ăn","cơm"], en:"He eats rice."},
+  {words:["Chúng tôi","đi","học"], en:"We go to study."},
+  {words:["Tôi","có","hai","con"], en:"I have two children."},
+  {words:["Khách sạn","này","rất","đẹp"], en:"This hotel is very beautiful."},
+  {words:["Hôm nay","tôi","đi","sân bay"], en:"Today I go to the airport."},
+  {words:["Tôi","không","thích","cà phê"], en:"I don't like coffee."},
+  {words:["Vé","này","bao nhiêu"], en:"How much is this ticket?"},
+  {words:["Nước","này","lạnh"], en:"This water is cold."},
+  {words:["Phở","rất","ngon"], en:"Pho is very delicious."},
+  {words:["Tôi","yêu","gia đình"], en:"I love my family."},
+  {words:["Bạn","đi","đường","này"], en:"You go this way."},
+  // Question-word sentences
+  {words:["Bạn","ăn","gì"], en:"What do you eat?"},
+  {words:["Bạn","là","ai"], en:"Who are you?"},
+  {words:["Khách sạn","ở đâu"], en:"Where is the hotel?"},
+  {words:["Sân bay","ở đâu"], en:"Where is the airport?"},
+  {words:["Khi nào","bạn","đi"], en:"When do you go?"},
+  {words:["Tại sao","bạn","không","đi"], en:"Why don't you go?"},
+  {words:["Bạn","học","thế nào"], en:"How do you study?"},
+  {words:["Bạn","thích","trà","nào"], en:"Which tea do you like?"},
+  {words:["Vé","này","của ai"], en:"Whose ticket is this?"},
+  {words:["Bạn","có","mấy","con"], en:"How many children do you have?"},
+  {words:["Cà phê","này","bao nhiêu"], en:"How much is this coffee?"},
+  {words:["Hôm nay","bạn","làm","gì"], en:"What do you do today?"},
+  {words:["Tôi","ăn","xúc xích"], en:"I eat sausage."},
+  {words:["Tôi","thích","xà lách"], en:"I like salad."},
+  {words:["Cà vạt","này","rất","đẹp"], en:"This tie is very beautiful."},
+  {words:["Tôi","mua","va li","mới"], en:"I buy a new suitcase."},
+  {words:["Bạn","uống","bia","không"], en:"Do you drink beer?"},
+  {words:["Ô tô","này","rất","cũ"], en:"This car is very old."},
+  {words:["Ga","ở đâu"], en:"Where is the train station?"},
+  {words:["Tôi","thích","pho mát","và","bơ"], en:"I like cheese and butter."}
+];
+
+const STORE_KEY = "vietlearn_progress_v1";
+function loadProgress(){
+  try{ const raw = localStorage.getItem(STORE_KEY); return raw? JSON.parse(raw): {}; }
+  catch(e){ return {}; }
+}
+function saveProgress(p){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress(); // key: "cat|vn" -> {correct, wrong}
+
+const DIFF = {
+  easy:   {opts:3, decoys:0, label:"Easy"},
+  medium: {opts:4, decoys:2, label:"Medium"},
+  hard:   {opts:6, decoys:4, label:"Hard"}
+};
+
+let state = { selectedCats:new Set(Object.keys(CATS)), mode:"quiz", dir:"vn2en", diff:"medium" };
+let session = null;
+
+const app = document.getElementById("app");
+
+function allWords(cats){
+  let out=[];
+  cats.forEach(c=> CATS[c].words.forEach(w=> out.push({cat:c, vn:w[0], en:w[1]})));
+  return out;
+}
+function key(w){ return w.cat+"|"+w.vn; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function renderHome(){
+  const cats = Object.keys(CATS);
+  const totalMastered = Object.values(progress).filter(p=>p.correct>=2 && p.correct>p.wrong).length;
+  app.innerHTML = `
+    <h1>Học Tiếng Việt 🇻🇳</h1>
+    <div class="sub">Pick categories, a mode, and a difficulty.</div>
+    <div class="card">
+      <div class="label-sm">Categories</div>
+      <div class="sel-row">
+        <button class="ghost" id="selAll">Select all</button>
+        <button class="ghost" id="selNone">Unselect all</button>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="label-sm">Mode</div>
+      <div class="mode-row" id="modeRow">
+        <button data-mode="quiz" class="${state.mode==='quiz'?'sel':''}">Quiz</button>
+        <button data-mode="flash" class="${state.mode==='flash'?'sel':''}">Flashcards</button>
+        <button data-mode="sentence" class="${state.mode==='sentence'?'sel':''}">Sentences</button>
+      </div>
+      <div class="label-sm">Difficulty</div>
+      <div class="mode-row" id="diffRow">
+        <button data-d="easy" class="${state.diff==='easy'?'sel':''}">Easy</button>
+        <button data-d="medium" class="${state.diff==='medium'?'sel':''}">Medium</button>
+        <button data-d="hard" class="${state.diff==='hard'?'sel':''}">Hard</button>
+      </div>
+      <div class="label-sm" id="dirLabel">Direction (quiz only)</div>
+      <div class="mode-row" id="dirRow">
+        <button data-dir="vn2en" class="${state.dir==='vn2en'?'sel':''}">Viet → Eng</button>
+        <button data-dir="en2vn" class="${state.dir==='en2vn'?'sel':''}">Eng → Viet</button>
+      </div>
+      <button class="primary" id="startBtn">Start</button>
+      <button class="ghost" id="browseBtn" style="margin-top:10px; width:100%;">📖 Browse words in selected categories</button>
+    </div>
+    <div class="card" id="statsCard">
+      <div class="stat">Words mastered: ${totalMastered} / ${allWords(cats).length}</div>
+      <button class="ghost" id="reviewBtn" style="margin-top:10px;">Review my mistakes</button>
+    </div>
+  `;
+  const grid = document.getElementById("catGrid");
+  cats.forEach(c=>{
+    const btn = document.createElement("button");
+    btn.className = "cat-btn" + (state.selectedCats.has(c) ? " sel":"");
+    btn.innerHTML = `<span class="emo">${CATS[c].emo}</span>${CATS[c].label}<span class="cnt">${CATS[c].words.length} words</span>`;
+    btn.onclick = ()=>{
+      if(state.selectedCats.has(c)) state.selectedCats.delete(c); else state.selectedCats.add(c);
+      renderHome();
+    };
+    grid.appendChild(btn);
+  });
+  document.querySelectorAll("#modeRow button").forEach(b=> b.onclick=()=>{ state.mode=b.dataset.mode; renderHome(); });
+  document.querySelectorAll("#diffRow button").forEach(b=> b.onclick=()=>{ state.diff=b.dataset.d; renderHome(); });
+  document.querySelectorAll("#dirRow button").forEach(b=> b.onclick=()=>{ state.dir=b.dataset.dir; renderHome(); });
+  document.getElementById("selAll").onclick = ()=>{ state.selectedCats = new Set(cats); renderHome(); };
+  document.getElementById("selNone").onclick = ()=>{ state.selectedCats = new Set(); renderHome(); };
+  document.getElementById("browseBtn").onclick = renderBrowse;
+  document.getElementById("startBtn").disabled = state.mode !== "sentence" && state.selectedCats.size === 0;
+  document.getElementById("startBtn").onclick = ()=>{
+    if(state.mode === "sentence"){ startSentenceSession(); return; }
+    if(state.selectedCats.size===0) return;
+    startSession(allWords([...state.selectedCats]));
+  };
+  document.getElementById("reviewBtn").onclick = ()=>{
+    const missed = Object.keys(progress).filter(k=> progress[k].wrong > progress[k].correct);
+    if(missed.length===0){ alert("No mistakes logged yet — nice!"); return; }
+    const words = missed.map(k=>{
+      const [cat,vn] = k.split("|");
+      const w = CATS[cat].words.find(w=>w[0]===vn);
+      return {cat, vn, en:w[1]};
+    });
+    state.mode = "quiz";
+    startSession(words);
+  };
+}
+
+// ---- Word list (browse) view ----
+let browseMode = "both";
+function renderBrowse(){
+  const cats = Object.keys(CATS).filter(c=> state.selectedCats.has(c));
+  const total = cats.reduce((n,c)=> n + CATS[c].words.length, 0);
+  const modes = [["both","Both"],["vn","Viet only"],["en","English only"]];
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="ghost" id="quitBtn">← Menu</button>
+      <div class="stat">${cats.length} categories · ${total} words</div>
+    </div>
+    <div class="mode-row" id="bmRow">${modes.map(m=>`<button data-m="${m[0]}" class="${browseMode===m[0]?'sel':''}">${m[1]}</button>`).join("")}</div>
+    <div class="label-sm">${browseMode==="both" ? "" : "Tap a row to reveal the hidden side."}</div>
+    <div class="card" id="wl"></div>
+  `;
+  document.getElementById("quitBtn").onclick = renderHome;
+  document.querySelectorAll("#bmRow button").forEach(b=> b.onclick=()=>{ browseMode=b.dataset.m; renderBrowse(); });
+  const wl = document.getElementById("wl");
+  if(cats.length===0){ wl.textContent = "No categories selected. Go back and pick some."; return; }
+  cats.forEach((c,i)=>{
+    const h = document.createElement("div");
+    h.className = "wl-cat"; if(i===0) h.style.marginTop = "0";
+    h.textContent = CATS[c].emo + " " + CATS[c].label + " (" + CATS[c].words.length + ")";
+    wl.appendChild(h);
+    CATS[c].words.forEach(w=>{
+      const r = document.createElement("div"); r.className = "wl-row";
+      const vn = document.createElement("span"); vn.className = "wl-vn"; vn.textContent = w[0];
+      const en = document.createElement("span"); en.className = "wl-en"; en.textContent = w[1];
+      if(browseMode==="vn") en.classList.add("wl-hide");
+      if(browseMode==="en") vn.classList.add("wl-hide");
+      r.onclick = ()=>{ const hid = browseMode==="vn" ? en : browseMode==="en" ? vn : null; if(hid) hid.classList.toggle("wl-hide"); };
+      r.append(vn, en);
+      wl.appendChild(r);
+    });
+  });
+}
+
+function startSession(words){
+  session = { kind:"vocab", words: shuffle(words.slice()), idx:0, correct:0, wrong:0, flashRevealed:false, results:[] };
+  if(state.mode==="flash") renderFlash(); else renderQuiz();
+}
+
+function makeOptions(pool, correctWord, useEn){
+  const n = Math.min(DIFF[state.diff].opts, pool.length);
+  const others = shuffle(pool.filter(w=>w!==correctWord)).slice(0, Math.max(0,n-1));
+  const opts = shuffle([correctWord, ...others]);
+  return opts.map(w=> useEn ? w.en : w.vn);
+}
+
+function recordAnswer(w, isCorrect){
+  const k = key(w);
+  if(!progress[k]) progress[k] = {correct:0, wrong:0};
+  if(isCorrect) progress[k].correct++; else progress[k].wrong++;
+  saveProgress(progress);
+}
+
+function renderQuiz(){
+  const w = session.words[session.idx];
+  const pool = session.words;
+  const askVn = state.dir === "vn2en";
+  const prompt = askVn ? w.vn : w.en;
+  const options = makeOptions(pool, w, askVn);
+  const pct = Math.round((session.idx / session.words.length) * 100);
+
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="ghost" id="quitBtn">← Menu</button>
+      <div class="stat">${session.idx+1} / ${session.words.length} · ✅ ${session.correct} ❌ ${session.wrong}</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="qhint">${askVn ? "What does this mean?" : "How do you say this in Vietnamese?"}</div>
+      <div class="qword">${prompt}</div>
+      <div class="opts" id="opts"></div>
+    </div>
+  `;
+  document.getElementById("quitBtn").onclick = renderHome;
+  const optsDiv = document.getElementById("opts");
+  options.forEach(optText=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = optText;
+    b.onclick = ()=>{
+      const isCorrect = optText === (askVn ? w.en : w.vn);
+      document.querySelectorAll(".opt").forEach(o=>{
+        o.disabled = true;
+        if(o.textContent === (askVn ? w.en : w.vn)) o.classList.add("correct");
+        else if(o===b && !isCorrect) o.classList.add("wrong");
+      });
+      recordAnswer(w, isCorrect);
+      if(isCorrect) session.correct++; else session.wrong++;
+      session.results.push({w, isCorrect});
+      setTimeout(nextQuizItem, 700);
+    };
+    optsDiv.appendChild(b);
+  });
+}
+
+function nextQuizItem(){
+  session.idx++;
+  if(session.idx >= session.words.length){ renderSummary(); return; }
+  renderQuiz();
+}
+
+function renderFlash(){
+  const w = session.words[session.idx];
+  const pct = Math.round((session.idx / session.words.length) * 100);
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="ghost" id="quitBtn">← Menu</button>
+      <div class="stat">${session.idx+1} / ${session.words.length}</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card flash-wrap">
+      <div class="flash" id="flashCard">
+        <div class="big">${session.flashRevealed ? w.en : w.vn}</div>
+        ${session.flashRevealed ? `<div class="small">${w.vn}</div>` : ""}
+        <div class="tap">tap to ${session.flashRevealed ? "flip back" : "reveal"}</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="ghost" id="knowBad">Still learning</button>
+      <button class="ghost" id="knowGood">Got it ✓</button>
+    </div>
+  `;
+  document.getElementById("quitBtn").onclick = renderHome;
+  document.getElementById("flashCard").onclick = ()=>{ session.flashRevealed = !session.flashRevealed; renderFlash(); };
+  document.getElementById("knowGood").onclick = ()=>{ recordAnswer(w,true); session.correct++; nextFlashItem(); };
+  document.getElementById("knowBad").onclick = ()=>{ recordAnswer(w,false); session.wrong++; nextFlashItem(); };
+}
+function nextFlashItem(){
+  session.idx++; session.flashRevealed=false;
+  if(session.idx >= session.words.length){ renderSummary(); return; }
+  renderFlash();
+}
+
+// ---- Sentence builder mode ----
+function startSentenceSession(){
+  session = { kind:"sentence", items: shuffle(SENTENCES.slice()), idx:0, correct:0, wrong:0, answer:[], pool:[] };
+  setupSentenceItem();
+  renderSentence();
+}
+function setupSentenceItem(){
+  const s = session.items[session.idx];
+  const decoyCount = DIFF[state.diff].decoys;
+  const globalPool = allWords(Object.keys(CATS)).map(w=>w.vn);
+  const decoys = shuffle(globalPool.filter(v=> !s.words.includes(v))).slice(0, decoyCount);
+  session.answer = [];
+  session.pool = shuffle([...s.words, ...decoys]).map((w,i)=>({text:w, used:false, id:i}));
+}
+function renderSentence(){
+  const s = session.items[session.idx];
+  const pct = Math.round((session.idx / session.items.length) * 100);
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="ghost" id="quitBtn">← Menu</button>
+      <div class="stat">${session.idx+1} / ${session.items.length} · ✅ ${session.correct} ❌ ${session.wrong}</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="qhint">Build the Vietnamese sentence for:</div>
+      <div class="sent-en">"${s.en}"</div>
+      <div class="answer-slot" id="answerSlot"></div>
+      <div class="pool" id="poolDiv"></div>
+      <div class="fb" id="fb"></div>
+      <div class="nav-row">
+        <button class="ghost" id="clearBtn">Clear</button>
+        <button class="primary" id="checkBtn">Check</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("quitBtn").onclick = renderHome;
+  renderSentenceTiles();
+  document.getElementById("clearBtn").onclick = ()=>{
+    session.pool.forEach(t=> t.used=false);
+    session.answer = [];
+    renderSentenceTiles();
+  };
+  document.getElementById("checkBtn").onclick = checkSentence;
+}
+function renderSentenceTiles(){
+  const slot = document.getElementById("answerSlot");
+  const poolDiv = document.getElementById("poolDiv");
+  slot.innerHTML = "";
+  session.answer.forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "tile ans"; b.textContent = t.text;
+    b.onclick = ()=>{
+      session.answer = session.answer.filter(x=>x.id!==t.id);
+      t.used = false;
+      renderSentenceTiles();
+    };
+    slot.appendChild(b);
+  });
+  poolDiv.innerHTML = "";
+  session.pool.forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "tile" + (t.used ? " used":"");
+    b.textContent = t.text;
+    b.onclick = ()=>{
+      if(t.used) return;
+      t.used = true;
+      session.answer.push(t);
+      renderSentenceTiles();
+    };
+    poolDiv.appendChild(b);
+  });
+}
+function checkSentence(){
+  const s = session.items[session.idx];
+  const built = session.answer.map(t=>t.text);
+  const correct = built.length === s.words.length && built.every((w,i)=> w === s.words[i]);
+  const fb = document.getElementById("fb");
+  if(correct){
+    session.correct++;
+    fb.textContent = "✅ Correct: " + s.words.join(" ");
+    fb.className = "fb good";
+  } else {
+    session.wrong++;
+    fb.textContent = "❌ Correct answer: " + s.words.join(" ");
+    fb.className = "fb bad";
+  }
+  document.getElementById("checkBtn").disabled = true;
+  setTimeout(nextSentenceItem, 1400);
+}
+function nextSentenceItem(){
+  session.idx++;
+  if(session.idx >= session.items.length){ renderSummary(); return; }
+  setupSentenceItem();
+  renderSentence();
+}
+
+function renderSummary(){
+  const total = session.correct + session.wrong;
+  const pct = total ? Math.round(session.correct/total*100) : 0;
+  const count = session.kind === "sentence" ? session.items.length : session.words.length;
+  app.innerHTML = `
+    <h1>Session complete 🎉</h1>
+    <div class="card">
+      <div class="summary-row"><span>Score</span><span>${session.correct} / ${total} (${pct}%)</span></div>
+      <div class="summary-row"><span>Items practiced</span><span>${count}</span></div>
+    </div>
+    <div class="card">
+      <button class="primary" id="againBtn">Practice again</button>
+      <button class="ghost" id="homeBtn" style="margin-top:10px; width:100%;">Back to menu</button>
+    </div>
+  `;
+  document.getElementById("againBtn").onclick = ()=>{
+    if(session.kind === "sentence") startSentenceSession();
+    else startSession(session.words.slice());
+  };
+  document.getElementById("homeBtn").onclick = renderHome;
+}
+
+renderHome();
+</script>
+</body>
+</html>

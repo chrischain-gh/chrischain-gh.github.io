@@ -103,5 +103,10 @@ def aircraft_cfcnd():
 def aircraft_trips():
     return render_template('aircraft/trips.html')
 
+
+@app.route('/tools/vietnamese_learning_tool.html')
+def viet_learning_tool():
+    return render_template('tools/vietnamese_learning_tool/Học Tiếng Việt.html')
+
 if __name__ == '__main__':
     app.run(debug=True)
